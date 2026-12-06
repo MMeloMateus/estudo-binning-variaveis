@@ -103,7 +103,39 @@ devolver cortes, cruzamentos, IV
 - ✅ Não fica preso a uma grade: os cortes podem cair em qualquer valor, por isso costuma ter mais IV que a força bruta.
 - ✅ Roda em qualquer formato de relação e qualquer rascunho.
 - ❌ Para em **ótimo local**. O resultado depende do rascunho: no experimento, partir de quintis deu mais estabilidade, e partir do OptBinning deu mais IV.
-- ❌ Um `step` fixo pode ser grande demais (pula o ótimo) ou pequeno demais (anda devagar).
+- ❌ Um `step` fixo pode ser grande demais (pula o ótimo) ou pequeno demais (anda devagar). Veja o exemplo abaixo.
+
+### Em uma frase
+
+Começa nos quintis. A cada rodada, gera **todas** as variações possíveis das 3 ações (cada corte para cima e para baixo, cada corte removido, cada bin dividido em 3 pontos), dá uma nota a cada uma e aplica só a de melhor nota. Para quando nenhuma variação melhora a nota atual.
+
+A **nota** compara, nesta ordem: 1) menos bins pequenos demais; 2) menos cruzamentos entre safras; 3) mais IV. Uma variação com menos cruzamentos sempre ganha, mesmo perdendo IV; o IV só desempata.
+
+### O passo (`step`)
+
+O passo é **calculado sozinho** para cada variável, a partir dos dados de treino:
+
+```
+step = (percentil 95 − percentil 5) / 50
+```
+
+Dá para fixar outro valor com `ajuste_de_faixas(..., step=100)`. O experimento usou o padrão em todas as variáveis.
+
+### Exemplo passo a passo: vento acumulado (Beijing PM2.5)
+
+É a variável do [gráfico de exemplo](resultados/grafico_exemplo.png). O percentil 5 é 0,89 e o 95 é 120,7, então o **passo = 2,4**.
+
+| Rodada | Melhor ação | Cruzamentos no treino | IV | Cortes |
+|---|---|---|---|---|
+| início | rascunho por quintis | 5 | 0,38 | 1,79 · 3,58 · 9,84 · 31,29 |
+| 1 | remover o corte 31,29 | 1 | 0,30 | 1,79 · 3,58 · 9,84 |
+| 2 | remover o corte 9,84 | **0** | 0,23 | 1,79 · 3,58 |
+| 3 | nenhuma ação melhora → para | | | |
+
+Leitura:
+- **Troca de IV por estabilidade:** cada rodada removeu um corte. O IV caiu de 0,38 para 0,23, mas os cruzamentos foram de 5 para 0, e a nota prioriza cruzamentos.
+- **Mover corte nunca venceu:** a variável é muito assimétrica, e um passo de 2,4 é enorme perto dos cortes baixos. Mover 1,79 para baixo sai da faixa de valores; mover 3,58 para baixo atravessa o corte 1,79. Aqui o resultado saiu só de juntar bins.
+- **Limite conhecido:** passo fixo em unidades da variável funciona mal com variáveis assimétricas. Medir o passo em quantis (por exemplo, mover o corte 1 ou 2 percentis) resolveria isso; está nas evoluções abaixo.
 
 ---
 

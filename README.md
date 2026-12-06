@@ -48,6 +48,8 @@ Não confundir com o `OptimalBinningSketch`, que é para *streaming*/base grande
 - **remover** um corte, juntando dois bins;
 - **dividir** um bin, inserindo um novo pré-bin nos quartis dos dados daquele bin.
 
+O passo é calculado sozinho para cada variável: `(percentil 95 − percentil 5) / 50`. O [`ALGORITMOS.md`](ALGORITMOS.md#ajuste-de-faixas-scriptsajuste_de_faixaspy) mostra um exemplo rodada a rodada.
+
 Para quando nenhum movimento melhora o critério (bins pequenos demais, cruzamentos, -IV). Por ser um ajuste local, pode parar num ótimo local, então vale rodar com mais de um rascunho.
 
 ## Experimento: 3 bases públicas com safras, 15 variáveis, 9 métodos
