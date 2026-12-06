@@ -1,5 +1,7 @@
 # Estudo: binning estável ao longo de safras
 
+> **⚠️ Sobre este estudo:** é uma prévia exploratória, feita com a ajuda de IA, só para verificar a **viabilidade técnica** de uma ideia. Não é uma pesquisa revisada nem uma biblioteca pronta para produção. Os resultados vêm de poucas bases públicas, e os algoritmos e conclusões precisam ser validados com mais cuidado antes de qualquer uso sério.
+
 ## O problema
 
 O `OptimalBinning` encontra os cortes que melhor separam o alvo **na base agregada**. Só que, quando os dados se acumulam ao longo do tempo, a base vira uma pilha de safras com mix e nível de risco diferentes. Um binning ótimo no agregado pode ter bins que **cruzam** em algumas safras: o bin "mais arriscado" vira o "menos arriscado" num período e volta no outro. Aí a ordenação dos bins não é confiável.
