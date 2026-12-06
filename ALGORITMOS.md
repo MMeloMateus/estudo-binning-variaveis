@@ -105,6 +105,23 @@ devolver cortes, cruzamentos, IV
 - ❌ Para em **ótimo local**. O resultado depende do rascunho: no experimento, partir de quintis deu mais estabilidade, e partir do OptBinning deu mais IV.
 - ❌ Um `step` fixo pode ser grande demais (pula o ótimo) ou pequeno demais (anda devagar). Veja o exemplo abaixo.
 
+### Que tipo de algoritmo é
+
+É uma **busca local gulosa**: um ***hill climbing*** ("subida de encosta") na variante de **melhor melhoria** (*steepest ascent*).
+
+- **Guloso:** em cada rodada, aplica a melhor ação daquele momento, sem olhar à frente e sem voltar atrás.
+- **Determinístico:** os mesmos dados e o mesmo rascunho dão sempre o mesmo resultado.
+- **Não garante a melhor solução:** para no primeiro **ótimo local**, quando nenhuma ação isolada melhora a nota. Às vezes piorar um pouco agora abriria caminho para algo melhor depois, e o guloso nunca aceita isso. Por isso o resultado depende do rascunho.
+
+A **Força bruta** é o oposto: uma **busca exaustiva**. Também é determinística, mas **garante o ótimo dentro da grade** de pré-bins, porque testa todas as combinações.
+
+### Dá para chegar na melhor solução?
+
+Dá, com outro algoritmo:
+- **Relação monotônica:** um cruzamento só depende de dois bins vizinhos no eixo, e o IV é uma soma por bin. Então a nota se decompõe, e **programação dinâmica** acha o ótimo exato numa grade fina (100–200 pré-bins) em `O(P² × max_bins × T)`, sem testar todas as combinações.
+- **Relação em U:** a ordem de risco depende do binning inteiro, e a nota não se decompõe. Os caminhos são otimização inteira (MIP), como o OptBinning faz por baixo, ou a força bruta numa grade mais grossa.
+- **Cuidado:** a melhor solução **no treino** não é necessariamente a melhor **fora do tempo**. No experimento, a Força bruta (ótima na grade) foi menos estável fora do tempo que o Ajuste de faixas (guloso). O ótimo exato ajuda, mas não substitui a validação em safras OOT.
+
 ### Em uma frase
 
 Começa nos quintis. A cada rodada, gera **todas** as variações possíveis das 3 ações (cada corte para cima e para baixo, cada corte removido, cada bin dividido em 3 pontos), dá uma nota a cada uma e aplica só a de melhor nota. Para quando nenhuma variação melhora a nota atual.
