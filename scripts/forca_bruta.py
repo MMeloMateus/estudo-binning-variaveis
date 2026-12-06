@@ -1,4 +1,4 @@
-"""Método 4: força bruta.
+"""Força bruta.
 
 Gera pré-bins por quantil e testa TODAS as combinações de agrupamento (até max_bins).
 Contagens acumuladas por safra x pré-bin: cada candidato custa uma subtração.

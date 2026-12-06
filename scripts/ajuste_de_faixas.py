@@ -1,4 +1,4 @@
-"""Método 4b: busca local a partir de um rascunho de cortes.
+"""Ajuste de faixas: parte de um rascunho de cortes e ajusta até não melhorar mais.
 
 Movimentos: mover um corte ±step, juntar dois bins, ou dividir um bin com um novo pré-bin.
 Aplica o melhor movimento até nenhum melhorar o critério.
@@ -8,7 +8,7 @@ import numpy as np
 from metricas import count_table, iv, too_small, violations
 
 
-def busca_local(x, y, safra, init_cuts, step=None, max_bins=6, min_bin_pct=0.05,
+def ajuste_de_faixas(x, y, safra, init_cuts, step=None, max_bins=6, min_bin_pct=0.05,
                 min_bads=20, min_gap=0.0, max_iter=500):
     """Parte de um rascunho de cortes (pode estar "furado") e melhora com movimentos locais:
     mover um corte ±step, remover um corte, ou dividir um bin com um novo corte (quartis do bin).
@@ -16,7 +16,7 @@ def busca_local(x, y, safra, init_cuts, step=None, max_bins=6, min_bin_pct=0.05,
 
     init_cuts: rascunho inicial (quintis, saída do OptBinning, binning manual...); pode ser inválido.
     step: passo do movimento de corte, em unidades de x (padrão: 1/50 da faixa p5–p95).
-    Demais parâmetros: iguais aos da força bruta (metodo_4_forca_bruta.py).
+    Demais parâmetros: iguais aos da força bruta (forca_bruta.py).
     Retorna (cortes, cruzamentos no treino, IV agregado). Explicação completa: ALGORITMOS.md.
     """
     if step is None:
@@ -51,5 +51,5 @@ def busca_local(x, y, safra, init_cuts, step=None, max_bins=6, min_bin_pct=0.05,
             break
         cur_s, cur = best
     if cur_s[0]:
-        raise ValueError("busca local não achou binning que respeite min_bin_pct/min_bads")
+        raise ValueError("ajuste de faixas não achou binning que respeite min_bin_pct/min_bads")
     return cur, cur_s[1], -cur_s[2]

@@ -1,4 +1,4 @@
-"""Método 3: SBOptimalBinning do OptBinning (otimização estocástica por cenários).
+"""SBOptimalBinning do OptBinning (otimização estocástica por cenários).
 
 Cada safra vira um cenário; busca um único conjunto de cortes que maximiza o IV esperado,
 impondo a tendência monotônica. Não funciona para relação em U (quebra com erro interno).

@@ -3,9 +3,9 @@ import numpy as np
 from optbinning import OptimalBinning
 
 from metricas import count_table, iv, violations
-from metodo_3_sboptimalbinning import sb_optbinning
-from metodo_4_forca_bruta import forca_bruta
-from metodo_4b_busca_local import busca_local
+from sboptimalbinning import sb_optbinning
+from forca_bruta import forca_bruta
+from ajuste_de_faixas import ajuste_de_faixas
 
 # Dados sintéticos: risco cai com renda, mas o nível e a inclinação derivam por safra + ruído.
 rng = np.random.default_rng(0)
@@ -30,13 +30,13 @@ report("OptimalBinning (sem trend)", ob.splits)
 ob = OptimalBinning(max_n_bins=6, min_bin_size=0.05, monotonic_trend="auto_asc_desc").fit(x[train], y[train])
 report("OptimalBinning (monotônico)", ob.splits)
 
-report("SBOptimalBinning (3)", sb_optbinning(x[train], y[train], safra[train], "descending"))
+report("SBOptimalBinning", sb_optbinning(x[train], y[train], safra[train], "descending"))
 
 cuts, viol, best_iv = forca_bruta(x[train], y[train], safra[train])
-report("Força bruta (4)", cuts)
+report("Força bruta", cuts)
 cuts_gap, *_ = forca_bruta(x[train], y[train], safra[train], min_gap=0.01)
-report("Força bruta, gap>=1pp (4)", cuts_gap)
-report("Busca local, rascunho quintis (4b)", busca_local(x[train], y[train], safra[train], np.quantile(x[train], [.2, .4, .6, .8]))[0])
+report("Força bruta, gap>=1pp", cuts_gap)
+report("Ajuste de faixas, rascunho quintis", ajuste_de_faixas(x[train], y[train], safra[train], np.quantile(x[train], [.2, .4, .6, .8]))[0])
 
 assert viol == violations(*count_table(x[train], y[train], safra[train], cuts)[1:])
 print("cortes força bruta:", cuts)

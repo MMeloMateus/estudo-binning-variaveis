@@ -1,6 +1,6 @@
-# Algoritmos 4 e 4b
+# Algoritmos: Força bruta e Ajuste de faixas
 
-Dois algoritmos criados aqui para achar um binning que **não cruza entre safras** e que, entre os estáveis, separa o melhor possível. O método 3 (`SBOptimalBinning`) é da biblioteca OptBinning e só aparece aqui como comparação.
+Dois algoritmos criados aqui para achar um binning que **não cruza entre safras** e que, entre os estáveis, separa o melhor possível. O `SBOptimalBinning` é da biblioteca OptBinning e só aparece aqui como comparação.
 
 ## Definições comuns ([`scripts/metricas.py`](scripts/metricas.py))
 
@@ -24,7 +24,7 @@ A ordem vem dos dados e não de uma tendência imposta. Por isso a definição v
 Não se exige tamanho mínimo por safra. Com variáveis sazonais, um bin pode quase sumir em certas safras; nesse caso a célula só sai da contagem de cruzamentos.
 
 **Critério de escolha** (lexicográfico, o mesmo nos dois algoritmos):
-1. menos bins violando as restrições de tamanho (só a busca local usa este nível; a força bruta descarta esses candidatos);
+1. menos bins violando as restrições de tamanho (só o Ajuste de faixas usa este nível; a força bruta descarta esses candidatos);
 2. menos cruzamentos no treino;
 3. maior IV agregado.
 
@@ -32,7 +32,7 @@ Ou seja, estabilidade vem antes de poder de separação, e o IV só desempata.
 
 ---
 
-## Algoritmo 4: força bruta ([`scripts/metodo_4_forca_bruta.py`](scripts/metodo_4_forca_bruta.py))
+## Força bruta ([`scripts/forca_bruta.py`](scripts/forca_bruta.py))
 
 **Ideia:** fixar uma grade de cortes candidatos e testar **todas** as combinações. O resultado é o ótimo exato dentro dessa grade.
 
@@ -66,12 +66,12 @@ devolver cortes do melhor, cruzamentos, IV
 **Garantias e limites:**
 - ✅ É ótimo **dentro da grade**: não existe combinação de candidatos com menos cruzamentos, ou com os mesmos cruzamentos e mais IV.
 - ✅ É determinístico e não depende de rascunho.
-- ❌ A grade por quantis é grosseira. O ótimo verdadeiro pode estar entre dois candidatos, e por isso a força bruta perde um pouco de IV para a busca local em algumas variáveis.
+- ❌ A grade por quantis é grosseira. O ótimo verdadeiro pode estar entre dois candidatos, e por isso a Força bruta perde um pouco de IV para o Ajuste de faixas em algumas variáveis.
 - ❌ O custo explode com grades finas ou muitos bins.
 
 ---
 
-## Algoritmo 4b: busca local ([`scripts/metodo_4b_busca_local.py`](scripts/metodo_4b_busca_local.py))
+## Ajuste de faixas ([`scripts/ajuste_de_faixas.py`](scripts/ajuste_de_faixas.py))
 
 **Ideia:** imitar o ajuste manual. Parte de um rascunho de cortes, mesmo "furado" (com cruzamentos ou bins pequenos demais), e vai melhorando com pequenos movimentos até nenhum ajudar mais.
 
@@ -115,16 +115,16 @@ devolver cortes, cruzamentos, IV
 - **Fronteira de Pareto em vez de critério lexicográfico:** devolver todas as soluções não dominadas (cruzamentos × IV) e deixar o analista escolher o ponto da troca. Hoje 1 cruzamento a menos sempre vence, mesmo custando metade do IV.
 - **Outras métricas de estabilidade:** PSI da distribuição dos bins entre safras, ou desvio da taxa por bin ao longo do tempo, como penalidade.
 - **Missing e valores especiais** como bins próprios, como faz o OptBinning.
-- **Variáveis categóricas:** agrupar categorias em vez de cortar um eixo numérico. Para a força bruta isso vira um problema de partição; para a busca local, de mover uma categoria entre grupos.
+- **Variáveis categóricas:** agrupar categorias em vez de cortar um eixo numérico. Para a Força bruta isso vira um problema de partição; para o Ajuste de faixas, de mover uma categoria entre grupos.
 - **Validação cruzada temporal:** escolher os parâmetros (`min_gap`, `max_bins`) por janelas deslizantes de safras, e não com um único corte treino/OOT.
 
-### Força bruta (4)
+### Força bruta
 - **Programação dinâmica:** quando a ordem de risco é a ordem do eixo (caso monotônico), os cruzamentos se somam por pares de bins vizinhos. Aí dá para resolver em `O(P² × max_bins × T)` em vez de combinatório, o que permite grades de 100+ pré-bins.
 - **Poda (branch and bound):** montar as combinações corte a corte e abandonar um prefixo assim que ele já tiver mais cruzamentos que a melhor solução achada.
 - **Pré-bins melhores:** cortes de árvore (CART) ou a união dos cortes ótimos de cada safra, em vez de quantis.
 - **Formulação MIP:** escrever "zero cruzamento por safra, sem impor tendência" como restrição de um programa inteiro, no estilo do OptBinning. Seria um SB que funciona para relações em U.
 
-### Busca local (4b)
+### Ajuste de faixas
 - **Multi-start:** rodar a partir de vários rascunhos (quintis, OptBinning, SB, aleatórios) e ficar com o melhor. É a evolução mais barata e a que mais ajuda.
 - **Escapar de ótimos locais:** busca local iterada (perturbar e reotimizar) ou *simulated annealing*, que aceita pioras pequenas no início.
 - **Passo adaptativo:** começar com passo grande e reduzir quando nada melhora (do grosso para o fino), ou medir o passo em quantis em vez de unidades.
